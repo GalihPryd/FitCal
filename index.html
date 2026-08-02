@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>FitCal - Kalkulator Berat Badan Ideal</title>
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-hover: #047857;
+            --primary-light: #ecfdf5;
+            --tip-text: #065f46;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.03);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        [data-theme="dark"] {
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --primary-light: rgba(16, 185, 129, 0.15);
+            --tip-text: #a7f3d0;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --border-color: #334155;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 16px 12px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+
+        .brand-logo svg {
+            width: 30px;
+            height: 30px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        .theme-toggle-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow-sm);
+            touch-action: manipulation;
+            min-height: 40px;
+        }
+
+        .theme-toggle-btn:hover {
+            border-color: var(--primary);
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            body {
+                padding: 24px 20px;
+            }
+            header {
+                margin-bottom: 28px;
+            }
+            header p {
+                font-size: 15px;
+            }
+            .app-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 24px;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        @media (min-width: 640px) {
+            .card {
+                padding: 24px;
+            }
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .gender-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .gender-btn {
+            background: var(--bg-body);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-muted);
+            touch-action: manipulation;
+        }
+
+        .gender-btn.active {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .gender-btn:active, .btn-submit:active, .btn-reset:active {
+            transform: scale(0.98);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 12px 14px;
+            min-height: 48px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 16px; /* Prevents auto-zoom on iOS */
+            outline: none;
+            transition: border-color 0.2s;
+            background: var(--bg-card);
+            color: var(--text-main);
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            border-color: var(--primary);
+        }
+
+        .input-unit {
+            position: absolute;
+            right: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-submit {
+            flex: 2;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            min-height: 48px;
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            touch-action: manipulation;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-reset {
+            flex: 1;
+            background-color: var(--bg-body);
+            color: var(--text-muted);
+            border: 1.5px solid var(--border-color);
+            padding: 14px;
+            min-height: 48px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            touch-action: manipulation;
+        }
+
+        .btn-reset:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+            background-color: rgba(239, 68, 68, 0.05);
+        }
+
+        .results-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 32px 12px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .bmi-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .bmi-value-display {
+            font-size: 38px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.1;
+            margin: 6px 0;
+        }
+
+        .bmi-meter-container {
+            margin: 14px 0;
+        }
+
+        .bmi-meter-bar {
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(to right, #3b82f6 0%, #10b981 35%, #f59e0b 70%, #ef4444 100%);
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .bmi-pointer {
+            position: absolute;
+            top: -4px;
+            width: 4px;
+            height: 20px;
+            background: var(--text-main);
+            border-radius: 2px;
+            transform: translateX(-50%);
+            transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .bmi-meter-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            gap: 4px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .metric-item {
+            background: var(--bg-body);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .metric-label {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .metric-val {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            word-break: break-word;
+        }
+
+        .tip-box {
+            background-color: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            padding: 12px 14px;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            font-size: 13px;
+            color: var(--tip-text);
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        .solutions-section {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .solutions-header {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .solutions-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .solution-card {
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px;
+        }
+
+        .solution-card-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .solution-card p {
+            font-size: 12px;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .history-section {
+            margin-top: 20px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .btn-text {
+            background: none;
+            border: none;
+            color: #ef4444;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+        }
+
+        .btn-text:hover {
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            white-space: nowrap;
+        }
+
+        .history-table th, .history-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .history-table th {
+            background: var(--bg-body);
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .history-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        footer {
+            margin-top: 32px;
+            padding: 16px 0;
+            text-align: center;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            width: 100%;
+        }
+
+        @media (max-width: 480px) {
+            .header-top {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+            .brand-logo {
+                font-size: 22px;
+            }
+            .theme-toggle-btn {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+            .btn-submit, .btn-reset {
+                width: 100%;
+            }
+            .bmi-meter-labels {
+                font-size: 9.5px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="brand-logo">
+                    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                    FitCal
+                </div>
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Ganti Tema Mode">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeText">Dark</span>
+                </button>
+            </div>
+            <p>Hitung berat badan ideal, IMT, dan estimasi kebutuhan harian Anda secara cepat dan akurat.</p>
+        </header>
+
+        <div class="app-grid">
+            <!-- Form Input Card -->
+            <div class="card">
+                <div class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle></svg>
+                    Data Fisik
+                </div>
+
+                <form id="calculatorForm">
+                    <!-- Name Input -->
+                    <div class="form-group">
+                        <label for="name">Nama</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="name" placeholder="Contoh: Budi" required>
+                        </div>
+                    </div>
+
+                    <!-- Gender Selection -->
+                    <div class="form-group">
+                        <label>Jenis Kelamin</label>
+                        <div class="gender-selector">
+                            <button type="button" class="gender-btn active" data-gender="pria" id="btnPria">
+                                👨 Pria
+                            </button>
+                            <button type="button" class="gender-btn" data-gender="wanita" id="btnWanita">
+                                👩 Wanita
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Age Input -->
+                    <div class="form-group">
+                        <label for="age">Usia</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="age" min="10" max="120" placeholder="Contoh: 25" required>
+                            <span class="input-unit">tahun</span>
+                        </div>
+                    </div>
+
+                    <!-- Height Input -->
+                    <div class="form-group">
+                        <label for="height">Tinggi Badan</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="height" min="80" max="250" placeholder="Contoh: 170" required>
+                            <span class="input-unit">cm</span>
+                        </div>
+                    </div>
+
+                    <!-- Weight Input -->
+                    <div class="form-group">
+                        <label for="weight">Berat Badan Saat Ini</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="weight" step="0.1" min="20" max="300" placeholder="Contoh: 65" required>
+                            <span class="input-unit">kg</span>
+                        </div>
+                    </div>
+
+                    <!-- Activity Level Input -->
+                    <div class="form-group">
+                        <label for="activity">Tingkat Aktivitas Harian</label>
+                        <select id="activity" required>
+                            <option value="1.2">Jarang berolahraga (Sedentari)</option>
+                            <option value="1.375">Olahraga ringan (1-3 hari/minggu)</option>
+                            <option value="1.55" selected>Olahraga sedang (3-5 hari/minggu)</option>
+                            <option value="1.725">Olahraga berat (6-7 hari/minggu)</option>
+                            <option value="1.9">Aktivitas sangat berat / Atlet</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn-submit">
+                            Hitung Sekarang
+                        </button>
+                        <button type="reset" class="btn-reset" id="btnReset">
+                            ↺ Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                    Hasil Analisis
+                </div>
+
+                <div id="resultsWrapper" class="results-wrapper">
+                    <div class="empty-state">
+                        <p>Masukkan data fisik Anda di sebelah kiri dan klik <strong>Hitung Sekarang</strong> untuk melihat analisa lengkap.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card history-section" id="historyCard" style="display: none;">
+            <div class="history-header">
+                <div class="card-title" style="margin-bottom:0; border:none; padding:0;">
+                    Riwayat Perhitungan
+                </div>
+                <button class="btn-text" id="btnClearHistory">Hapus Riwayat</button>
+            </div>
+            <div class="table-responsive">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Nama</th>
+                            <th>Gender</th>
+                            <th>TB / BB</th>
+                            <th>IMT</th>
+                            <th>Kategori</th>
+                            <th>BB Ideal (Broca)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; FitCal. Perhitungan berdasarkan standar Indeks Massa Tubuh (Kemenkes RI/WHO) & Rumus Broca.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Theme Toggle Logic
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('fitcal_theme', theme);
+            if (theme === 'dark') {
+                themeIcon.textContent = '☀️';
+                themeText.textContent = 'Light';
+            } else {
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'Dark';
+            }
+        }
+
+        const savedTheme = localStorage.getItem('fitcal_theme') || 
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        setTheme(savedTheme);
+
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+
+        // State Management
+        let selectedGender = 'pria';
+        const form = document.getElementById('calculatorForm');
+        const btnPria = document.getElementById('btnPria');
+        const btnWanita = document.getElementById('btnWanita');
+        const resultsWrapper = document.getElementById('resultsWrapper');
+        const historyCard = document.getElementById('historyCard');
+        const historyTableBody = document.getElementById('historyTableBody');
+        const btnClearHistory = document.getElementById('btnClearHistory');
+
+        btnPria.addEventListener('click', () => setGender('pria'));
+        btnWanita.addEventListener('click', () => setGender('wanita'));
+
+        form.addEventListener('reset', function() {
+            setGender('pria');
+            resultsWrapper.innerHTML = `
+                <div class="empty-state">
+                    <p>Masukkan data fisik Anda di sebelah kiri dan klik <strong>Hitung Sekarang</strong> untuk melihat analisa lengkap.</p>
+                </div>
+            `;
+        });
+
+        function setGender(gender) {
+            selectedGender = gender;
+            if (gender === 'pria') {
+                btnPria.classList.add('active');
+                btnWanita.classList.remove('active');
+            } else {
+                btnWanita.classList.add('active');
+                btnPria.classList.remove('active');
+            }
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const age = parseInt(document.getElementById('age').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const activity = parseFloat(document.getElementById('activity').value);
+
+            if (!age || !height || !weight) return;
+
+            // 1. BMI Calculation
+            const heightInMeters = height / 100;
+            const bmi = weight / (heightInMeters * heightInMeters);
+
+            // 2. BMI Category (Kemenkes RI / Asia-Pacific)
+            let category = '';
+            let categoryColor = '';
+            let categoryBg = '';
+
+            if (bmi < 18.5) {
+                category = 'Kekurangan Berat Badan (Kurus)';
+                categoryColor = '#1d4ed8';
+                categoryBg = '#dbeafe';
+            } else if (bmi >= 18.5 && bmi <= 22.9) {
+                category = 'Normal (Ideal)';
+                categoryColor = '#047857';
+                categoryBg = '#d1fae5';
+            } else if (bmi >= 23 && bmi <= 24.9) {
+                category = 'Kelebihan Berat Badan (At-Risk)';
+                categoryColor = '#b45309';
+                categoryBg = '#fef3c7';
+            } else if (bmi >= 25 && bmi <= 29.9) {
+                category = 'Obesitas Tingkat I';
+                categoryColor = '#c2410c';
+                categoryBg = '#ffedd5';
+            } else {
+                category = 'Obesitas Tingkat II';
+                categoryColor = '#b91c1c';
+                categoryBg = '#fee2e2';
+            }
+
+            // 3. Broca Ideal Weight
+            let idealBroca = 0;
+            if (selectedGender === 'pria') {
+                idealBroca = (height - 100) - ((height - 100) * 0.10);
+            } else {
+                idealBroca = (height - 100) - ((height - 100) * 0.15);
+            }
+
+            // 4. Normal Weight Range
+            const minNormalWeight = (18.5 * (heightInMeters * heightInMeters)).toFixed(1);
+            const maxNormalWeight = (22.9 * (heightInMeters * heightInMeters)).toFixed(1);
+
+            // 5. BMR & TDEE (Mifflin-St Jeor)
+            let bmr = 0;
+            if (selectedGender === 'pria') {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+            } else {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+            }
+            const tdee = bmr * activity;
+
+            // 6. Daily Water Intake (33ml/kg)
+            const waterIntake = (weight * 0.033).toFixed(1);
+
+            // Percentage position for gauge pointer
+            let meterPercentage = ((bmi - 12) / (35 - 12)) * 100;
+            if (meterPercentage < 0) meterPercentage = 0;
+            if (meterPercentage > 100) meterPercentage = 100;
+
+            // Action Tip Text
+            let tipText = '';
+            const diffWeight = (weight - idealBroca).toFixed(1);
+            if (diffWeight > 1) {
+                tipText = `Untuk mencapai berat ideal versi Broca (${idealBroca.toFixed(1)} kg), Anda disarankan menurunkan sekitar <strong>${diffWeight} kg</strong> secara bertahap dengan defisit kalori aman.`;
+            } else if (diffWeight < -1) {
+                tipText = `Untuk mencapai berat ideal versi Broca (${idealBroca.toFixed(1)} kg), Anda disarankan menaikkan sekitar <strong>${Math.abs(diffWeight)} kg</strong> dengan surplus kalori bersih dan latihan beban.`;
+            } else {
+                tipText = `Selamat! Berat badan Anda saat ini sudah sangat dekat dengan ideal. Pertahankan pola makan seimbang dan gaya hidup aktif.`;
+            }
+
+            let nutritionSolution = '';
+            let workoutSolution = '';
+            let lifestyleSolution = '';
+
+            if (bmi < 18.5) {
+                nutritionSolution = '<strong>Surplus Kalori (+300 s/d 500 kcal):</strong> Konsumsi makanan kaya nutrisi dan tinggi protein (daging, telur, tempe/tahu, alpukat, dan kacang-kacangan). Tambahkan 2-3 kali camilan sehat di antara jam makan utama.';
+                workoutSolution = '<strong>Latihan Beban (Strength Training):</strong> Utamakan latihan kekuatan 3-4 hari seminggu untuk memicu pertumbuhan massa otot. Batasi olahraga kardio durasi panjang agar kalori tidak terlalu banyak terbuang.';
+                lifestyleSolution = '<strong>Pola Hidup Berkelanjutan:</strong> Hindari minum air terlalu banyak sebelum makan agar tidak cepat kenyang, pastikan tidur 7-9 jam untuk pemulihan otot yang optimal, dan pantau kenaikan BB secara bertahap.';
+            } else if (bmi >= 18.5 && bmi <= 22.9) {
+                nutritionSolution = '<strong>Gizi Seimbang (Maintenance):</strong> Pertahankan asupan kalori harian sesuai TDEE Anda. Utamakan makanan utuh (*whole foods*), cukupi asupan serat dari sayur & buah, serta batasi gula murni.';
+                workoutSolution = '<strong>Aktivitas Kombinasi:</strong> Lakukan gabungan olahraga kardio (150 menit/minggu) dan latihan kekuatan 2 hari seminggu untuk menjaga kebugaran jantung, stamina, serta kepadatan tulang.';
+                lifestyleSolution = '<strong>Menjaga Konsistensi:</strong> Pertahankan pola tidur teratur, penuhi kebutuhan air harian (' + waterIntake + ' Liter), dan batasi gaya hidup sedentari dengan tetap aktif bergerak ringan sepanjang hari.';
+            } else if (bmi >= 23 && bmi <= 24.9) {
+                nutritionSolution = '<strong>Defisit Kalori Halus (-200 s/d 300 kcal):</strong> Kurangi porsi karbohidrat sederhana (minuman manis, tepung, kue) dan gorengan. Tingkatkan porsi sayur dan protein agar merasa kenyang lebih lama.';
+                workoutSolution = '<strong>Aktivitas Harian & Kardio:</strong> Tingkatkan gerak harian (NEAT) dengan target minimal 8.000–10.000 langkah/hari. Kombinasikan dengan kardio intensitas sedang 30 menit sehari (4-5 kali/minggu).';
+                lifestyleSolution = '<strong>Pengendalian Porsi:</strong> Hindari ngemil berlebih di malam hari, gunakan piring lebih kecil untuk kontrol porsi makan, dan catat jurnal asupan harian untuk memantau perkembangan.';
+            } else if (bmi >= 25 && bmi <= 29.9) {
+                nutritionSolution = '<strong>Defisit Kalori Terukur (-500 kcal):</strong> Terapkan metode piring sehat: 1/2 piring isi sayur & buah, 1/4 protein tinggi tanpa lemak, dan 1/4 karbohidrat kompleks. Hindari minuman manis berkalori tinggi.';
+                workoutSolution = '<strong>Olahraga Ramah Sendi:</strong> Mulai olahraga aman untuk sendi seperti jalan cepat, berenang, atau bersepeda selama 30-45 menit/hari (4-5 kali seminggu). Bertahap tambahkan latihan kekuatan ringan.';
+                lifestyleSolution = '<strong>Manajemen Kebiasaan:</strong> Rencanakan menu makan harian (*meal planning*), pastikan tidur 7-8 jam untuk menjaga hormon pengatur rasa lapar (ghrelin/leptin), dan hindari diet ekstrem.';
+            } else {
+                nutritionSolution = '<strong>Defisit Kalori Terstruktur (-500 s/d 700 kcal):</strong> Fokus pada makanan riil tanpa pemprosesan tinggi (*unprocessed foods*). Hentikan konsumsi minuman manis dan cepat saji. Utamakan serat dan protein.';
+                workoutSolution = '<strong>Aktivitas Low-Impact:</strong> Utamakan olahraga terlindung sendi seperti berenang, bersepeda statis, atau jalan santai 20-30 menit/hari. Hindari gerakan melompat berlebih di tahap awal.';
+                lifestyleSolution = '<strong>Pendampingan & Pemantauan:</strong> Disarankan berkonsultasi dengan dokter atau ahli gizi terdaftar. Kelola stres dengan baik, catat perubahan mingguan, serta pantau tekanan darah & gula darah secara rutin.';
+            }
+
+            resultsWrapper.innerHTML = `
+                <div>
+                    <span class="bmi-badge" style="background-color: ${categoryBg}; color: ${categoryColor};">
+                        ${category}
+                    </span>
+                    <div class="bmi-value-display">${bmi.toFixed(1)}</div>
+                    <p style="font-size: 13px; color: var(--text-muted);">Indeks Massa Tubuh (IMT)</p>
+                </div>
+
+                <div class="bmi-meter-container">
+                    <div class="bmi-meter-bar">
+                        <div class="bmi-pointer" style="left: ${meterPercentage}%;"></div>
+                    </div>
+                    <div class="bmi-meter-labels">
+                        <span>18.5 (Kurus)</span>
+                        <span>23.0 (Normal)</span>
+                        <span>25.0 (Gemuk)</span>
+                        <span>30.0+ (Obesitas)</span>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-label">BB Ideal (Broca)</div>
+                        <div class="metric-val">${idealBroca.toFixed(1)} kg</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Rentang BB Normal</div>
+                        <div class="metric-val">${minNormalWeight} - ${maxNormalWeight} kg</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Kalori Harian (TDEE)</div>
+                        <div class="metric-val">${Math.round(tdee)} kcal</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Kebutuhan Air</div>
+                        <div class="metric-val">${waterIntake} L/hari</div>
+                    </div>
+                </div>
+
+                <div class="tip-box">
+                    💡 ${tipText}
+                </div>
+
+                <div class="solutions-section">
+                    <div class="solutions-header">
+                        🎯 Rekomendasi & Solusi Program Anda
+                    </div>
+                    <div class="solutions-grid">
+                        <div class="solution-card">
+                            <div class="solution-card-header">
+                                🥗 Pola Makan & Nutrisi
+                            </div>
+                            <p>${nutritionSolution}</p>
+                        </div>
+                        <div class="solution-card">
+                            <div class="solution-card-header">
+                                🏋️ Aktivitas & Olahraga
+                            </div>
+                            <p>${workoutSolution}</p>
+                        </div>
+                        <div class="solution-card">
+                            <div class="solution-card-header">
+                                🌿 Gaya Hidup & Kebiasaan
+                            </div>
+                            <p>${lifestyleSolution}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Save calculation to local history
+            saveHistory({
+                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
+                name: name || 'Tanpa Nama',
+                gender: selectedGender === 'pria' ? 'Pria' : 'Wanita',
+                tb: height,
+                bb: weight,
+                bmi: bmi.toFixed(1),
+                category: category.split(' ')[0],
+                ideal: idealBroca.toFixed(1)
+            });
+        });
+
+        function saveHistory(entry) {
+            let history = JSON.parse(localStorage.getItem('fitcal_history') || '[]');
+            history.unshift(entry);
+            if (history.length > 5) history = history.slice(0, 5);
+            localStorage.setItem('fitcal_history', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem('fitcal_history') || '[]');
+            if (history.length === 0) {
+                historyCard.style.display = 'none';
+                return;
+            }
+
+            historyCard.style.display = 'block';
+            historyTableBody.innerHTML = history.map(item => `
+                <tr>
+                    <td>${item.date}</td>
+                    <td><strong>${item.name || '-'}</strong></td>
+                    <td>${item.gender}</td>
+                    <td>${item.tb} cm / ${item.bb} kg</td>
+                    <td><strong>${item.bmi}</strong></td>
+                    <td>${item.category}</td>
+                    <td>${item.ideal} kg</td>
+                </tr>
+            `).join('');
+        }
+
+        btnClearHistory.addEventListener('click', function() {
+            localStorage.removeItem('fitcal_history');
+            renderHistory();
+        });
+
+        // Load saved history on startup
+        renderHistory();
+    </script>
+</body>
+</html>
